@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reference Verification Report - {{ paper.title }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; font-size: 9pt; }
+    h1, h2, h3 { color: #2c3e50; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { border: 1px solid #ddd; padding: 4px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    .verified { color: #27ae60; font-weight: bold; }
+    .not-found { color: #e74c3c; font-weight: bold; }
+    .header { border-bottom: 2px solid #3498db; padding-bottom: 5px; margin-bottom: 10px; }
+    .footer { margin-top: 20px; text-align: center; color: #7f8c8d; font-size: 9pt; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h4>Reference Verification Report</h4>
+    <p><strong>Paper:</strong> {{ paper.title }}</p>
+    <p><strong>Uploaded:</strong> {{ paper.uploaded_at|date:"d F Y H:i" }}</p>
+    <p><strong>Status:</strong> {{ paper.status|title }}</p>
+  </div>
+
+  <h5>Summary</h5>
+  <p>Total references processed: <strong>{{ results.count }}</strong></p>
+
+  <h5>Verified References</h5>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        {% comment %} <th>Reference Text</th> {% endcomment %}
+        <th>Status</th>
+        <th>Matched Title</th>
+        <th>Year</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for result in results %}
+        <tr>
+          <td style="font-size: 9pt; width: 20px;">{{ forloop.counter }}</td>
+          {% comment %} <td>{{ result.reference.reference_text|truncatechars:180 }}</td> {% endcomment %}
+          <td>
+            {% if result.found_online %}
+              <span class="verified">VERIFIED</span>
+            {% else %}
+              <span class="not-found">NOT FOUND</span>
+            {% endif %}
+          </td>
+          <td>{{ result.matched_title|default:"—"|truncatechars:90 }}</td>
+          <td>{{ result.matched_year|default:"—" }}</td>
+          <td>{{ result.source_api|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No verification results available.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    Generated on {{ now|default:"—" }} • Citation Verification System
+  </div>
+
+</body>
+</html>

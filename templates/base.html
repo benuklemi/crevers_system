@@ -1,0 +1,56 @@
+{% load static %}
+{% load django_htmx %}
+{% load django_bootstrap5 %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Title</title>
+    <!-- Required meta tags -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+
+    <!-- ✅ Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'bootstrap5/css/bootstrap.min.css' %}" />
+    <!-- ✅ HTMX -->
+    {% django_htmx_script %}
+    {# Display django.contrib.messages as Bootstrap alerts #}
+    {% bootstrap_messages %}
+    <!-- ✅ FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" crossorigin="anonymous" />
+
+    {{ form.media.css }}
+    {% block header %}
+      {{ form.media }} <!-- Loads CKEditor 5 assets -->
+    {% endblock %}
+  </head>
+
+  <body>
+    <header>
+      <!-- place navbar here -->
+      {% include 'navbar.html' %}
+    </header>
+    <main>
+      {% if messages %}
+        <div class="container mt-3">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}
+
+      {% endblock %}
+    </main>
+    <footer>
+      <!-- place footer here -->
+    </footer>
+    <!-- Bootstrap JavaScript Libraries -->
+    <!-- ✅ Only load Bootstrap bundle once -->
+    <script src="{% static 'bootstrap5/js/bootstrap.bundle.min.js' %}"></script>
+  </body>
+</html>

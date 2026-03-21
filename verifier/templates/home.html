@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  Citation Verification System
+{% endblock %}
+
+{% block content %}
+  <section class="text-center py-5">
+    <div class="container">
+      <h1 class="display-4 fw-bold">Academic Citation Verification System</h1>
+
+      <p class="lead mt-3">Automatically verify citations in research papers, detect missing references, and confirm publication availability using academic databases.</p>
+
+      <div class="mt-4">
+        <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary btn-lg">
+          <i class="fa fa-upload"></i>
+          Upload Research Paper
+        </a>
+
+        <a href="{% url 'verifier:dashboard' %}" class="btn btn-outline-secondary btn-lg">
+          <i class="fa fa-chart-line"></i>
+          View Dashboard
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5 bg-light">
+    <div class="container">
+      <div class="row text-center">
+        <div class="col-md-4">
+          <i class="fa fa-search fa-3x text-primary"></i>
+
+          <h4 class="mt-3">Citation Extraction</h4>
+
+          <p>Automatically detects citations in over 100 academic styles including APA, IEEE, Harvard, Chicago, and Vancouver.</p>
+        </div>
+
+        <div class="col-md-4">
+          <i class="fa fa-database fa-3x text-success"></i>
+
+          <h4 class="mt-3">Publication Verification</h4>
+
+          <p>
+            Cross-check references against academic databases including:
+
+            <br />
+
+            • :contentReference[oaicite:3]{index=3} • :contentReference[oaicite:4]{index=4} • :contentReference[oaicite:5]{index=5}
+          </p>
+        </div>
+
+        <div class="col-md-4">
+          <i class="fa fa-robot fa-3x text-danger"></i>
+
+          <h4 class="mt-3">AI Citation Correction</h4>
+
+          <p>Detect formatting errors and receive automatic correction suggestions using intelligent matching algorithms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <h2 class="text-center mb-5">How It Works</h2>
+
+      <div class="row">
+        <div class="col-md-3 text-center">
+          <div class="card">
+            <div class="card-body">
+              <i class="fa fa-file-upload fa-2x text-primary"></i>
+
+              <h5 class="mt-3">Upload Paper</h5>
+
+              <p>Upload your research paper in PDF, DOCX, or TXT format.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 text-center">
+          <div class="card">
+            <div class="card-body">
+              <i class="fa fa-cogs fa-2x text-warning"></i>
+
+              <h5 class="mt-3">Extract Citations</h5>
+
+              <p>System automatically detects in-text citations and references.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 text-center">
+          <div class="card">
+            <div class="card-body">
+              <i class="fa fa-check-circle fa-2x text-success"></i>
+
+              <h5 class="mt-3">Verify Publications</h5>
+
+              <p>References are verified against academic databases.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 text-center">
+          <div class="card">
+            <div class="card-body">
+              <i class="fa fa-file-pdf fa-2x text-danger"></i>
+
+              <h5 class="mt-3">Generate Report</h5>
+
+              <p>Download a full citation verification report.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5 bg-dark text-light">
+    <div class="container text-center">
+      <h2>Improve Research Integrity</h2>
+
+      <p class="mt-3">Ensure every citation in your research paper is accurate, verified, and properly formatted.</p>
+
+      <a href="{% url 'verifier:upload_paper' %}" class="btn btn-light btn-lg mt-3">Start Verification</a>
+    </div>
+  </section>
+{% endblock %}

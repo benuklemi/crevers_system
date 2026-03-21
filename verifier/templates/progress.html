@@ -1,0 +1,46 @@
+<!-- progress.html -->
+
+<div class="text-center">
+
+<h3>Processing Paper...</h3>
+
+<div class="progress mt-3">
+
+<div id="progress-bar"
+     class="progress-bar"
+     style="width: 0%">
+
+0%
+
+</div>
+
+</div>
+
+<pre id="log-box"
+     style="height:200px;overflow:auto;background:#000;color:#0f0;padding:10px;">
+</pre>
+
+</div>
+
+<script>
+
+function fetchProgress() {
+
+    fetch("/progress/{{paper.id}}/")
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("progress-bar").style.width = data.progress + "%";
+        document.getElementById("progress-bar").innerText = data.progress + "%";
+
+        document.getElementById("log-box").innerText = data.log.join("\n");
+
+        if (data.status === "completed") {
+            window.location.reload();
+        }
+    });
+}
+
+setInterval(fetchProgress, 2000);
+
+</script>

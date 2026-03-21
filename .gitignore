@@ -1,0 +1,14 @@
+*.zip
+.vscode
+.vscode/settings.json
+*.pyc
+__pycache__/
+*.DS_Store
+db.sqlite3
+media/
+/staticfiles/
+/static/
+.idea/
+*.log
+
+

@@ -1,0 +1,45 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+        <div class="container"> <a class="navbar-brand" href="/">Citation Verification System</a>
+            
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                     <li class="nav-item">
+                            <a class="nav-link" href="{% url 'verifier:upload_paper' %}">Upload</a>
+                        </li>
+                    {% if user.is_authenticated %}
+                       
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_logout' %}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'account_signup' %}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+<div class="container">
+
+<a class="navbar-brand" href="/">
+
+CitationVerifier
+
+</a>
+
+<div>
+
+
+</div>
+
+</div>
+
+</nav>

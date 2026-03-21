@@ -1,0 +1,25 @@
+<canvas id="statsChart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const data = {
+ labels: ["Verified","Missing"],
+ datasets: [{
+ data: [
+   {{stats.verified}},
+   {{stats.missing}}
+ ]
+ }]
+}
+
+new Chart(
+ document.getElementById("statsChart"),
+ {
+   type:"pie",
+   data:data
+ }
+)
+
+</script>

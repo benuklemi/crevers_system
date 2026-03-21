@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Verification Results - {{ paper.title }}{% endblock %}
+
+{% block content %}
+  {% if paper.status != "completed" %}
+    <div id="progress-container" hx-get="{% url 'verifier:progress_status' paper.id %}" 
+        hx-trigger="every 3s" hx-swap="innerHTML">
+      <!-- progress_partial.html content here -->
+    </div>
+  {% endif %}
+  <div class="container my-5">
+
+    <!-- Header & Paper Info -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+      <div>
+        <h2 class="mb-1">
+          <i class="fas fa-file-alt text-primary me-2"></i>
+          Verification Results
+        </h2>
+        <h5 class="text-muted mb-0">{{ paper.title|truncatechars:80 }}</h5>
+        <small class="text-muted">
+          Uploaded: {{ paper.uploaded_at|date:"d M Y, H:i" }}
+        </small>
+      </div>
+      {% if paper.status == "failed" %}
+        <a href="{% url 'verifier:upload_paper' %}" class="btn btn-warning">Try Re-processing</a>
+      {% endif %}
+
+      {% if paper.status == "completed" %}
+        <a href="{% url 'verifier:download_report' paper.id %}" class="btn btn-outline-primary btn-sm">
+          <i class="fas fa-download me-1"></i> Download PDF Report
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <h3 class="fw-bold">{{ stats.total }}</h3>
+            <p class="text-muted mb-0">Total References</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 bg-success bg-opacity-10">
+          <div class="card-body text-center">
+            <h3 class="fw-bold text-success">{{ stats.verified }}</h3>
+            <p class="text-muted mb-0">Verified Online</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100 bg-danger bg-opacity-10">
+          <div class="card-body text-center">
+            <h3 class="fw-bold text-danger">{{ stats.missing }}</h3>
+            <p class="text-muted mb-0">Not Found / Missing</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Verification Table -->
+    <div class="card shadow mb-5">
+    <div class="card-header bg-light py-2">
+      <h6 class="mb-0">
+        <i class="fas fa-check-circle text-primary me-1"></i>
+        Reference Verification
+      </h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-striped mb-0 align-middle text-nowrap">
+          <thead class="table-dark">
+            <tr>
+              <th style="width: 32%;">Reference</th>
+              <th style="width: 10%;">Status</th>
+              <th style="width: 22%;">Title</th>
+              <th style="width: 7%;">Year</th>
+              <th style="width: 11%;">Source</th>
+              <th style="width: 18%;">Note / Suggestion</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            {% for r in results %}
+              <tr>
+                <td class="py-1">
+                  {{ r.reference|truncatechars:140 }}
+                  {% if r.doi %}
+                    <div class="text-muted mt-1" style="font-size: 0.8rem;">
+                      <a href="https://doi.org/{{ r.doi }}" target="_blank" class="text-primary">
+                        DOI: {{ r.doi|truncatechars:22 }}
+                      </a>
+                    </div>
+                  {% endif %}
+                </td>
+                <td class="py-1 text-center">
+                  {% if r.found %}
+                    <span class="badge bg-success fs-6 px-2 py-1"><i class="fas fa-check"></i></span>
+                  {% else %}
+                    <span class="badge bg-danger fs-6 px-2 py-1"><i class="fas fa-times"></i></span>
+                  {% endif %}
+                </td>
+                <td class="py-1">{{ r.extracted_title|default:"—"|truncatechars:70 }}</td>
+                <td class="py-1 text-center">{{ r.extracted_year|default:"—" }}</td>
+                <td class="py-1">{{ r.extracted_source|default:"—"|truncatechars:45 }}</td>
+                <td class="py-1">
+                  {% if r.suggestion %}
+                    <small class="text-warning">
+                      <strong>Sugg:</strong>
+                      {{ r.suggestion.corrected|truncatechars:80 }}
+                      <br>
+                      <span class="text-muted">({{ r.suggestion.confidence|floatformat:0 }}%)</span>
+                    </small>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-3 text-muted small">
+                  No references extracted or verified.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Integrity Checks -->
+  <div class="row g-4">
+
+    <!-- Extracted In-text Citations -->
+    <div class="col-lg-6">
+      <div class="card shadow h-100">
+        <div class="card-header bg-light">
+          <h5 class="mb-0">
+            <i class="fas fa-quote-right text-info me-2"></i>
+            Extracted In-text Citations
+          </h5>
+        </div>
+        <div class="card-body">
+          {% if citations %}
+            <ul class="list-group list-group-flush">
+              {% for c in citations %}
+                <li class="list-group-item">{{ c.citation_text }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted text-center my-4">No in-text citations detected.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Missing & Unused References -->
+    <div class="col-lg-6">
+      <div class="card shadow h-100">
+        <div class="card-header bg-light">
+          <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+            Integrity Issues
+          </h5>
+        </div>
+        <div class="card-body">
+          <h6>Missing References (cited but not in list)</h6>
+          {% if missing_references %}
+            <ul class="list-group list-group-flush mb-4">
+              {% for m in missing_references %}
+                <li class="list-group-item text-danger">{{ m }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-success small">No missing references detected.</p>
+          {% endif %}
+
+          <h6>Unused References (in list but never cited)</h6>
+          {% if unused_references %}
+            <ul class="list-group list-group-flush">
+              {% for u in unused_references %}
+                <li class="list-group-item text-warning">{{ u|truncatechars:120 }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-success small">No unused references detected.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

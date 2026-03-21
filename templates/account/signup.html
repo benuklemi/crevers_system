@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% load django_bootstrap5 %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="card-title mb-4">Sign Up</h4>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+
+                    {% bootstrap_button button_type="submit" content="Sign Up" %}
+                    {% bootstrap_button button_type="reset" content="Cancel" %}
+                    <input type="hidden" name="next" value="{% url 'redirect_after_login' %}">
+                </form>
+                <div class="mt-3 text-center">
+                    <span>Already have an account? <a href="{% url 'account_login' %}">Login</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

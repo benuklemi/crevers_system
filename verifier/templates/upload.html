@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload Research Paper{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h4 class="mb-0 text-center">
+            <i class="fas fa-upload me-2"></i>Upload Research Paper
+          </h4>
+        </div>
+
+        <div class="card-body p-4">
+          <p class="text-muted text-center mb-4">
+            Verify citations, check reference availability, detect missing/unused references
+          </p>
+
+          <form method="POST" enctype="multipart/form-data"
+                hx-post="{% url 'verifier:upload_paper' %}"
+                hx-target="#upload-response"
+                hx-swap="innerHTML"
+                hx-indicator="#upload-spinner"
+                id="uploadForm">
+
+            {% csrf_token %}
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">Paper Title</label>
+              <input type="text" name="title" class="form-control" placeholder="Enter paper title" required>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">Upload File</label>
+              <div class="upload-area border border-2 rounded-3 p-5 text-center bg-light"
+                   id="uploadArea">
+                <i class="fas fa-cloud-upload-alt fa-4x text-primary mb-3"></i>
+                <p class="lead mb-1">Drag & drop your file here</p>
+                <p class="text-muted mb-2">or</p>
+                <label for="fileInput" class="btn btn-outline-primary">
+                  <i class="fas fa-folder-open me-2"></i>Select File
+                </label>
+                <input type="file" name="file" id="fileInput"
+                       class="d-none" accept=".pdf,.docx,.txt" required>
+              </div>
+              <div class="mt-2 small text-muted">
+                Supported: PDF, DOCX, TXT • Max size: 20 MB
+              </div>
+            </div>
+
+            <div class="text-center mt-4">
+              <button type="submit" class="btn btn-success btn-lg px-5" id="submitBtn">
+                <i class="fas fa-search me-2"></i>Start Verification
+              </button>
+            </div>
+
+            <div id="upload-spinner" class="htmx-indicator text-center mt-4" style="display:none;">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2">Uploading and processing... Please wait</p>
+            </div>
+          </form>
+
+          <div id="upload-response" class="mt-4"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Drag & drop styling
+const uploadArea = document.getElementById("uploadArea");
+const fileInput = document.getElementById("fileInput");
+
+uploadArea.addEventListener("dragover", e => {
+  e.preventDefault();
+  uploadArea.classList.add("border-primary", "bg-white");
+});
+
+uploadArea.addEventListener("dragleave", () => {
+  uploadArea.classList.remove("border-primary", "bg-white");
+});
+
+uploadArea.addEventListener("drop", e => {
+  e.preventDefault();
+  uploadArea.classList.remove("border-primary", "bg-white");
+  fileInput.files = e.dataTransfer.files;
+  updateFileName();
+});
+
+// Show selected file name
+fileInput.addEventListener("change", updateFileName);
+
+function updateFileName() {
+  if (fileInput.files.length > 0) {
+    const fileName = fileInput.files[0].name;
+    uploadArea.innerHTML = `
+      <i class="fas fa-file-alt fa-4x text-success mb-3"></i>
+      <p class="lead mb-1">Selected: ${fileName}</p>
+      <small class="text-muted">Click "Start Verification" to begin</small>
+    `;
+  }
+}
+</script>
+{% endblock %}
