@@ -148,7 +148,7 @@
           {% if citations %}
             <ul class="list-group list-group-flush">
               {% for c in citations %}
-                <li class="list-group-item">{{ c.citation_text }}</li>
+                <li class="list-group-item">{{ c.raw_text }}</li>
               {% endfor %}
             </ul>
           {% else %}

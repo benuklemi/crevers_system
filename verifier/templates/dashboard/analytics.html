@@ -1,4 +1,125 @@
-<canvas id="statsChart"></canvas>
+
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - Citation Verifier{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+  
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Dashboards</h2>
+      <p class="text-muted">Overview of your research papers and verification status</p>
+    </div>
+    <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary btn-lg">
+      <i class="fas fa-upload me-2"></i> Upload New Paper
+    </a>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="fw-bold text-primary">{{ total_papers }}</h4>
+              <p class="text-muted mb-0">Total Papers</p>
+            </div>
+            <i class="fas fa-file-alt fa-3x text-primary opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 bg-success bg-opacity-10">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="fw-bold text-success">{{ completed }}</h4>
+              <p class="text-muted mb-0">Verified</p>
+            </div>
+            <i class="fas fa-check-circle fa-3x text-success opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 bg-warning bg-opacity-10">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="fw-bold text-warning">{{ processing }}</h4>
+              <p class="text-muted mb-0">Processing</p>
+            </div>
+            <i class="fas fa-spinner fa-spin fa-3x text-warning opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm h-100 bg-danger bg-opacity-10">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="fw-bold text-danger">{{ failed|default:0 }}</h4>
+              <p class="text-muted mb-0">Failed</p>
+            </div>
+            <i class="fas fa-exclamation-triangle fa-3x text-danger opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Papers -->
+  <h4 class="mb-3">Recent Papers</h4>
+  <div class="row g-4">
+    {% for paper in papers %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <h5 class="card-title text-truncate">{{ paper.title }}</h5>
+            {% if paper.status == "completed" %}
+              <span class="badge bg-success">Completed</span>
+            {% elif paper.status == "processing" %}
+              <span class="badge bg-warning">Processing</span>
+            {% else %}
+              <span class="badge bg-danger">Failed</span>
+            {% endif %}
+          </div>
+          <p class="text-muted small mb-2">
+            Uploaded {{ paper.uploaded_at|timesince }} ago
+          </p>
+          
+          <div class="progress mb-3" style="height: 8px;">
+            <div class="progress-bar bg-success" style="width: {{ paper.progress }}%;"></div>
+          </div>
+
+          <a href="{% url 'verifier:results' paper.id %}" class="btn btn-sm btn-outline-primary w-100">
+            View Results
+          </a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-folder-open fa-4x mb-3 opacity-25"></i>
+        <p>No papers uploaded yet.</p>
+        <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary">Upload Your First Paper</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -23,3 +144,5 @@ new Chart(
 )
 
 </script>
+{% endblock %}
+

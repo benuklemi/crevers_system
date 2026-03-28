@@ -1,45 +1,48 @@
 {% load static %}
-<nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
-        <div class="container"> <a class="navbar-brand" href="/">Citation Verification System</a>
-            
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
-                     <li class="nav-item">
-                            <a class="nav-link" href="{% url 'verifier:upload_paper' %}">Upload</a>
-                        </li>
-                    {% if user.is_authenticated %}
-                       
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_logout' %}">Logout</a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_login' %}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'account_signup' %}">Sign Up</a>
-                        </li>
-                    {% endif %}
+ <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="bi bi-house"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'verifier:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'verifier:projects' %}"><i class="bi bi-folder"></i> Projects</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'verifier:team' %}"><i class="bi bi-people"></i> Team</a>
+                    </li>
                 </ul>
+                <div class="d-flex align-items-center gap-3">
+                  
+                  {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle text-light" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Profile</a></li>
+                            <li><a class="dropdown-item" href="#">Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'account_logout' %}">Logout</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                       <div class="d-flex align-items-end gap-3 mb-0 text-light">
+                            <a class="btn btn-outline-light" href="{% url 'account_signup' %}">Sign-up</a>
+                            <a class="btn btn-light" href="{% url 'account_login' %}">Login</a>
+                        </div>
+                  {% endif %}
+                    
+                    
+                </div>
             </div>
         </div>
     </nav>
-
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-
-<div class="container">
-
-<a class="navbar-brand" href="/">
-
-CitationVerifier
-
-</a>
-
-<div>
-
-
-</div>
-
-</div>
-
-</nav>

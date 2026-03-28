@@ -5,106 +5,167 @@
 
 {% block content %}
 <div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8 col-xl-7">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
 
-      <div class="card shadow-lg border-0">
-        <div class="card-header bg-primary text-white py-3">
-          <h4 class="mb-0 text-center">
-            <i class="fas fa-upload me-2"></i>Upload Research Paper
-          </h4>
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-gradient text-white py-5 text-center" 
+                     style="background: linear-gradient(135deg, #0d6efd, #6610f2);">
+                    <h2 class="fw-bold mb-2">
+                        <i class="fas fa-file-upload me-3"></i>Upload Research Paper
+                    </h2>
+                    <p class="lead mb-0 opacity-90">
+                        Verify citations, check reference availability, and detect missing references
+                    </p>
+                </div>
+
+                <div class="card-body p-5">
+
+                    <form id="upload-form"
+                          method="post"
+                          enctype="multipart/form-data"
+                          hx-post="{% url 'verifier:upload_paper' %}"
+                          hx-target="#upload-result"
+                          hx-swap="innerHTML"
+                          hx-indicator="#loading-spinner">
+
+                        {% csrf_token %}
+
+                        <!-- Paper Title -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold fs-5">
+                                {{ form.title.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title}}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-1 small">
+                                    {% for error in form.title.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- File Upload Area -->
+                        <div class="mb-5">
+                            <label class="form-label fw-semibold fs-5">
+                                {{ form.file.label }} <span class="text-danger">*</span>
+                            </label>
+
+                            <div id="dropzone" 
+                                 class="border border-2 border-dashed rounded-4 p-5 text-center bg-light hover-bg-white transition-all">
+                                <i class="fas fa-cloud-upload-alt fa-5x text-primary mb-4" id="upload-icon"></i>
+                                <h5 class="mb-2" id="drop-text">Drag & drop your research paper here</h5>
+                                <p class="text-muted mb-3">or</p>
+                                <label for="{{ form.file.id_for_label }}" 
+                                       class="btn btn-outline-primary btn-lg px-5">
+                                    <i class="fas fa-folder-open me-2"></i>Browse Files
+                                </label>
+                                {{ form.file }}
+                            </div>
+
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-2 small">
+                                    {% for error in form.file.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="text-center mt-3 small text-muted">
+                                Supported formats: <strong>PDF, DOCX, TXT</strong> • Maximum size: 20 MB
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg py-3 fw-semibold">
+                                <i class="fas fa-magnifying-glass me-2"></i>
+                                Verify Citations & References
+                            </button>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div id="loading-spinner" class="htmx-indicator text-center mt-5" style="display: none;">
+                            <div class="spinner-border text-primary mb-4" style="width: 4rem; height: 4rem;"></div>
+                            <h5 class="mb-2">Uploading and Analyzing Your Paper...</h5>
+                            <p class="text-muted">This may take a few moments depending on document length</p>
+                        </div>
+
+                    </form>
+
+                    <!-- HTMX Response Area -->
+                    <div id="upload-result" class="mt-4"></div>
+
+                </div>
+            </div>
+
         </div>
-
-        <div class="card-body p-4">
-          <p class="text-muted text-center mb-4">
-            Verify citations, check reference availability, detect missing/unused references
-          </p>
-
-          <form method="POST" enctype="multipart/form-data"
-                hx-post="{% url 'verifier:upload_paper' %}"
-                hx-target="#upload-response"
-                hx-swap="innerHTML"
-                hx-indicator="#upload-spinner"
-                id="uploadForm">
-
-            {% csrf_token %}
-
-            <div class="mb-4">
-              <label class="form-label fw-bold">Paper Title</label>
-              <input type="text" name="title" class="form-control" placeholder="Enter paper title" required>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label fw-bold">Upload File</label>
-              <div class="upload-area border border-2 rounded-3 p-5 text-center bg-light"
-                   id="uploadArea">
-                <i class="fas fa-cloud-upload-alt fa-4x text-primary mb-3"></i>
-                <p class="lead mb-1">Drag & drop your file here</p>
-                <p class="text-muted mb-2">or</p>
-                <label for="fileInput" class="btn btn-outline-primary">
-                  <i class="fas fa-folder-open me-2"></i>Select File
-                </label>
-                <input type="file" name="file" id="fileInput"
-                       class="d-none" accept=".pdf,.docx,.txt" required>
-              </div>
-              <div class="mt-2 small text-muted">
-                Supported: PDF, DOCX, TXT • Max size: 20 MB
-              </div>
-            </div>
-
-            <div class="text-center mt-4">
-              <button type="submit" class="btn btn-success btn-lg px-5" id="submitBtn">
-                <i class="fas fa-search me-2"></i>Start Verification
-              </button>
-            </div>
-
-            <div id="upload-spinner" class="htmx-indicator text-center mt-4" style="display:none;">
-              <div class="spinner-border text-primary" role="status"></div>
-              <p class="mt-2">Uploading and processing... Please wait</p>
-            </div>
-          </form>
-
-          <div id="upload-response" class="mt-4"></div>
-        </div>
-      </div>
-
     </div>
-  </div>
 </div>
 
+<!-- Drag & Drop + File Preview Script -->
 <script>
-// Drag & drop styling
-const uploadArea = document.getElementById("uploadArea");
-const fileInput = document.getElementById("fileInput");
+document.addEventListener('DOMContentLoaded', function() {
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('{{ form.file.id_for_label }}');
+    const uploadIcon = document.getElementById('upload-icon');
+    const dropText = document.getElementById('drop-text');
 
-uploadArea.addEventListener("dragover", e => {
-  e.preventDefault();
-  uploadArea.classList.add("border-primary", "bg-white");
+    // Click to open file dialog
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    // Drag events
+    ['dragenter', 'dragover'].forEach(event => {
+        dropzone.addEventListener(event, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-primary', 'bg-white', 'shadow-sm');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(event => {
+        dropzone.addEventListener(event, () => {
+            dropzone.classList.remove('border-primary', 'bg-white', 'shadow-sm');
+        });
+    });
+
+    // Handle file drop
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            showSelectedFile(e.dataTransfer.files[0].name);
+        }
+    });
+
+    // Handle file selection via button
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            showSelectedFile(fileInput.files[0].name);
+        }
+    });
+
+    function showSelectedFile(filename) {
+        uploadIcon.classList.remove('fa-cloud-upload-alt', 'text-primary');
+        uploadIcon.classList.add('fa-file-alt', 'text-success');
+        
+        dropText.innerHTML = `
+            <span class="text-success fw-semibold">Selected File:</span><br>
+            <span class="text-dark">${filename}</span>
+        `;
+        dropzone.style.borderColor = '#198754';
+    }
 });
-
-uploadArea.addEventListener("dragleave", () => {
-  uploadArea.classList.remove("border-primary", "bg-white");
-});
-
-uploadArea.addEventListener("drop", e => {
-  e.preventDefault();
-  uploadArea.classList.remove("border-primary", "bg-white");
-  fileInput.files = e.dataTransfer.files;
-  updateFileName();
-});
-
-// Show selected file name
-fileInput.addEventListener("change", updateFileName);
-
-function updateFileName() {
-  if (fileInput.files.length > 0) {
-    const fileName = fileInput.files[0].name;
-    uploadArea.innerHTML = `
-      <i class="fas fa-file-alt fa-4x text-success mb-3"></i>
-      <p class="lead mb-1">Selected: ${fileName}</p>
-      <small class="text-muted">Click "Start Verification" to begin</small>
-    `;
-  }
-}
 </script>
+
+<style>
+    .hover-bg-white:hover {
+        background-color: white !important;
+        transition: all 0.3s ease;
+    }
+    .border-dashed {
+        border-style: dashed !important;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #0d6efd, #6610f2) !important;
+    }
+</style>
 {% endblock %}

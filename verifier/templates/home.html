@@ -1,70 +1,78 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block title %}
   Citation Verification System
 {% endblock %}
 
 {% block content %}
-  <section class="text-center py-5">
-    <div class="container">
-      <h1 class="display-4 fw-bold">Academic Citation Verification System</h1>
+  <!-- Your page content goes here -->
 
-      <p class="lead mt-3">Automatically verify citations in research papers, detect missing references, and confirm publication availability using academic databases.</p>
+  <!-- Add more content to test scrolling -->
+  <div class="py-4 placeholder-glow">
+    <div class="placeholder col-12 text-center py-2 px-3 mb-5">
+      <div class="container shadow p-5 bg-white rounded rounded-4 shadow-lg">
+        <img src="{% static 'images\logo_with_white_bk.jpg' %}" alt="Logo" width="100" height="100" class="d-inline-block align-text-top me-2" />
+        <img src="{% static 'images\crevers-logo.png' %}" alt="Logo" width="100" height="100" class="d-inline-block align-text-top me-2" />
+        <h1 class="display-4 fw-bold">Academic Citation Verification System</h1>
+        <p class="lead mt-3">Automatically verify citations in research papers, detect missing references, and confirm publication availability using academic databases.</p>
 
-      <div class="mt-4">
-        <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary btn-lg">
-          <i class="fa fa-upload"></i>
-          Upload Research Paper
-        </a>
+        <div class="mt-4">
+          <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary btn-lg">
+            <i class="fa fa-upload"></i>
+            Upload Research Paper
+          </a>
 
-        <a href="{% url 'verifier:dashboard' %}" class="btn btn-outline-secondary btn-lg">
-          <i class="fa fa-chart-line"></i>
-          View Dashboard
-        </a>
+          <a href="{% url 'verifier:dashboard' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="fa fa-chart-line"></i>
+            View Dashboard
+          </a>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="py-5 bg-light">
+  <section class="py-5 bg-light shadow-lg">
     <div class="container">
-      <div class="row text-center">
-        <div class="col-md-4">
-          <i class="fa fa-search fa-3x text-primary"></i>
+      <h2 class="text-center mb-5">Key Features</h2>
+      <div class="container">
+        <div class="row text-center">
+          <div class="col-md-4">
+            <i class="fa fa-search fa-3x text-primary"></i>
 
-          <h4 class="mt-3">Citation Extraction</h4>
+            <h4 class="mt-3">Citation Extraction</h4>
 
-          <p>Automatically detects citations in over 100 academic styles including APA, IEEE, Harvard, Chicago, and Vancouver.</p>
-        </div>
+            <p>Automatically detects citations in over 100 academic styles including APA, IEEE, Harvard, Chicago, and Vancouver.</p>
+          </div>
 
-        <div class="col-md-4">
-          <i class="fa fa-database fa-3x text-success"></i>
+          <div class="col-md-4">
+            <i class="fa fa-database fa-3x text-success"></i>
 
-          <h4 class="mt-3">Publication Verification</h4>
+            <h4 class="mt-3">Publication Verification</h4>
 
-          <p>
-            Cross-check references against academic databases including:
+            <p>
+              Cross-check references against academic databases including:
 
-            <br />
+              <br />
 
-            • :contentReference[oaicite:3]{index=3} • :contentReference[oaicite:4]{index=4} • :contentReference[oaicite:5]{index=5}
-          </p>
-        </div>
+              • :contentReference[oaicite:3]{index=3} • :contentReference[oaicite:4]{index=4} • :contentReference[oaicite:5]{index=5}
+            </p>
+          </div>
 
-        <div class="col-md-4">
-          <i class="fa fa-robot fa-3x text-danger"></i>
+          <div class="col-md-4">
+            <i class="fa fa-robot fa-3x text-danger"></i>
 
-          <h4 class="mt-3">AI Citation Correction</h4>
+            <h4 class="mt-3">AI Citation Correction</h4>
 
-          <p>Detect formatting errors and receive automatic correction suggestions using intelligent matching algorithms.</p>
+            <p>Detect formatting errors and receive automatic correction suggestions using intelligent matching algorithms.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <section class="py-5">
-    <div class="container">
+    <div class="container shadow-lg p-5 bg-white rounded rounded-4">
       <h2 class="text-center mb-5">How It Works</h2>
-
       <div class="row">
         <div class="col-md-3 text-center">
           <div class="card">
@@ -117,7 +125,7 @@
     </div>
   </section>
 
-  <section class="py-5 bg-dark text-light">
+  <section class="py-5 text-light" style="background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);">
     <div class="container text-center">
       <h2>Improve Research Integrity</h2>
 

@@ -6,6 +6,8 @@ django-htmx
 
 django-select2
 django-xhtml2pdf
+WeasyPrint
+
 fontawesomefree
 html5lib
 mysqlclient
@@ -26,7 +28,6 @@ xlsxwriter
 pdfplumber
 python-docx 
 requests 
-xhtml2pdf 
 rapidfuzz
 django-axes
 django-cleanup
@@ -35,3 +36,4 @@ spacy
 scikit-learn
 biopython
 crossrefapi
+scholarly

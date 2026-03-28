@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  Dashboard - {{ user.get_full_name|default:user.username }}
+{% endblock %}
+
+{% block content %}
+  <div class="container py-4">
+    <!-- ================= HEADER ================= -->
+    <div class="row mb-5 align-items-center">
+      <div class="col-lg-8">
+        <h1 class="display-6 fw-bold mb-2">Welcome back, <span class="text-primary">{{ user.get_full_name|default:user.username }}</span> 👋</h1>
+        <p class="text-muted fs-5">Here's an overview of your research verification activity</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary btn-lg px-5"><i class="fas fa-upload me-2"></i> Upload New Paper</a>
+      </div>
+    </div>
+
+    <!-- ================= KPI ================= -->
+    <div class="row g-4 mb-5">
+      <div class="col-md-3 col-sm-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <h3 class="fw-bold text-primary">{{ total_papers }}</h3>
+              <p class="text-muted mb-0">Total Papers</p>
+            </div>
+            <i class="fas fa-file-alt fa-3x text-primary opacity-25"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="card shadow-sm border-0 bg-success bg-opacity-10">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <h3 class="fw-bold text-success">{{ completed }}</h3>
+              <p class="text-muted mb-0">Verified</p>
+            </div>
+            <i class="fas fa-check-circle fa-3x text-success opacity-25"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="card shadow-sm border-0 bg-warning bg-opacity-10">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <h3 class="fw-bold text-warning">{{ processing }}</h3>
+              <p class="text-muted mb-0">Processing</p>
+            </div>
+            <i class="fas fa-spinner fa-spin fa-3x text-warning opacity-25"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="card shadow-sm border-0 bg-danger bg-opacity-10">
+          <div class="card-body d-flex justify-content-between">
+            <div>
+              <h3 class="fw-bold text-danger">{{ failed|default:0 }}</h3>
+              <p class="text-muted mb-0">Failed</p>
+            </div>
+            <i class="fas fa-exclamation-triangle fa-3x text-danger opacity-25"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CHART ================= -->
+    <div class="card shadow-sm border-0 mb-5">
+      <div class="card-header bg-white">
+        <h5 class="mb-0 fw-semibold">Verification Overview</h5>
+      </div>
+      <div class="card-body">
+        <!-- 🔥 FIX: explicit height -->
+        <div style="height: 320px;">
+          <canvas id="statsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= RECENT PAPERS ================= -->
+    <h4 class="fw-semibold mb-4">Recent Papers</h4>
+
+    <div class="row g-4">
+      {% for paper in papers %}
+        <div class="col-lg-6 col-xl-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between mb-2">
+                <h6 class="text-truncate">{{ paper.title }}</h6>
+
+                {% if paper.status == 'completed' %}
+                  <span class="badge bg-success">Verified</span>
+                {% elif paper.status == 'processing' %}
+                  <span class="badge bg-warning">Processing</span>
+                {% else %}
+                  <span class="badge bg-danger">Failed</span>
+                {% endif %}
+              </div>
+
+              <small class="text-muted mb-3">{{ paper.uploaded_at|timesince }} ago</small>
+
+              <div class="mt-auto">
+                <div class="progress mb-2" style="height:8px;">
+                  <div class="progress-bar bg-success" style="width: {{ paper.progress }}%"></div>
+                </div>
+                <small>{{ paper.progress }}%</small>
+              </div>
+
+              <a href="{% url 'verifier:results' paper.id %}" class="btn btn-outline-primary btn-sm mt-3">View Results →</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-5">
+          <h5>No papers yet</h5>
+          <a href="{% url 'verifier:upload_paper' %}" class="btn btn-primary mt-3">Upload First Paper</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ================= CHART SCRIPT ================= -->
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const verified = {{ stats.verified|default:0 }};
+    const missing = {{ stats.missing|default:0 }};
+
+    const ctx = document.getElementById('statsChart');
+
+    const chartData = (verified === 0 && missing === 0) 
+        ? { labels: ['No Data Yet'], data: [1] } 
+        : { labels: ['Verified', 'Not Found'], data: [verified, missing] };
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                data: chartData.data,
+                backgroundColor: ['#198754', '#dc3545'],
+                borderWidth: 4,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, font: { size: 14 } }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

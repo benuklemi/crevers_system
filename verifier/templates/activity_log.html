@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Activity Log - CiteVerify{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+      <h2 class="fw-bold">Activity Log</h2>
+      <p class="text-muted">Your recent actions on the platform</p>
+    </div>
+    <a href="{% url 'verifier:dashboard' %}" class="btn btn-outline-secondary">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date & Time</th>
+              <th>Action</th>
+              <th>Description</th>
+              <th>Paper</th>
+              <th>IP Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for activity in activities %}
+            <tr>
+              <td>
+                <small class="text-muted">{{ activity.timestamp|date:"d M Y H:i" }}</small>
+              </td>
+              <td>
+                <span class="badge {% if activity.action == 'upload' %}bg-primary{% elif activity.action == 'verify' %}bg-success{% elif activity.action == 'download' %}bg-info{% else %}bg-secondary{% endif %}">
+                  {{ activity.get_action_display }}
+                </span>
+              </td>
+              <td>{{ activity.description|default:"—" }}</td>
+              <td>
+                {% if activity.paper %}
+                  <a href="{% url 'verifier:results' activity.paper.id %}" class="text-decoration-none">
+                    {{ activity.paper.title|truncatechars:50 }}
+                  </a>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td><small class="text-muted">{{ activity.ip_address|default:"—" }}</small></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">
+                <i class="fas fa-history fa-3x mb-3 opacity-25"></i>
+                <p>No activity recorded yet.</p>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

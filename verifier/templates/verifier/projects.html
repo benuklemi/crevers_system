@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Projects - CiteVerify{% endblock %}
+
+{% block content %}
+<div class="container py-4 shadow-lg p-5 bg-white rounded rounded-4">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-5 fw-bold">Our Projects</h1>
+            <p class="lead text-muted">Innovative solutions for modern academic research</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for project in projects %}
+        <div class="col-lg-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm project-card overflow-hidden">
+                <img src="{% static project.image %}" 
+                     class="card-img-top" 
+                     alt="{{ project.title }}"
+                     style="height: 220px; object-fit: cover;">
+                
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title fw-bold">{{ project.title }}</h5>
+                        <span class="badge 
+                            {% if project.status == 'Live' %}bg-success
+                            {% elif project.status == 'Beta' %}bg-info
+                            {% else %}bg-warning{% endif %}">
+                            {{ project.status }}
+                        </span>
+                    </div>
+                    
+                    <p class="text-muted small">{{ project.category }}</p>
+                    <p class="card-text flex-grow-1">{{ project.description }}</p>
+                    
+                    <!-- Progress -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Progress</span>
+                            <span>{{ project.progress }}%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" style="width: {{ project.progress }}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="mt-auto">
+                        {% for tag in project.tags %}
+                        <span class="badge bg-secondary me-1">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-transparent border-0">
+                    <a href="#" class="btn btn-primary w-100">Learn More</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.project-card {
+    transition: all 0.3s ease;
+}
+.project-card:hover {
+    transform: translateY(-8px);
+}
+</style>
+{% endblock %}

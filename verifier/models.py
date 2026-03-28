@@ -177,10 +177,44 @@ class VerificationResult(models.Model):
         null=True,
         verbose_name=_("Source API / Database"),
     )
+    
+    # These two fields were added later – make sure they exist
+    confidence_score = models.FloatField(null=True, blank=True)          # 0.0–100.0
+    candidates_json = models.JSONField(default=dict, blank=True)        # list of alternative matches
 
+    # optional extra fields you might have
+    created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         verbose_name = _("Verification Result")
         verbose_name_plural = _("Verification Results")
 
     def __str__(self):
         return f"Result for {self.reference} – {'Found' if self.found_online else 'Not found'}"
+    
+# verifier/models.py
+
+class UserActivity(models.Model):
+    """Track user actions across the system"""
+    ACTION_CHOICES = [
+        ('upload', 'Paper Upload'),
+        ('verify', 'Reference Verification'),
+        ('download', 'Report Download'),
+        ('view', 'Viewed Results'),
+        ('login', 'Login'),
+        ('other', 'Other Action'),
+    ]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activities')
+    action = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    description = models.TextField(blank=True)
+    paper = models.ForeignKey('Paper', on_delete=models.SET_NULL, null=True, blank=True, related_name='activities')
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-timestamp']
+        verbose_name_plural = "User Activities"
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_action_display()} at {self.timestamp}"
